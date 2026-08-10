@@ -18,7 +18,7 @@ class AppTheme {
         onSecondary: AppColors.primary,
         onSurface: AppColors.textPrimaryLight,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surfaceLight,
         elevation: 2,
         shadowColor: Colors.black.withOpacity(0.06),
@@ -61,7 +61,7 @@ class AppTheme {
         ),
         hintStyle: AppTypography.bodyMedium(isDark: false),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceLight,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
@@ -83,7 +83,7 @@ class AppTheme {
         onSecondary: AppColors.primary,
         onSurface: AppColors.textPrimaryDark,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surfaceDark,
         elevation: 2,
         shadowColor: Colors.black.withOpacity(0.3),
@@ -126,7 +126,7 @@ class AppTheme {
         ),
         hintStyle: AppTypography.bodyMedium(isDark: true),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
