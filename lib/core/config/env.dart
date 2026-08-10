@@ -3,11 +3,12 @@
 class EnvConfig {
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://xyzcompany.supabase.co',
+    defaultValue: 'https://oflrbpnttljgzkbgebtv.supabase.co',
   );
 
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh5emNvbXBhbnkiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTY3MDAwMDAwMCwiZXhwIjoyMDE1NTU1NTU1fQ.placeholder_anon_key_for_client_app',
+    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mbHJicG50dGxqZ3prYmdlYnR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzNzA1OTMsImV4cCI6MjEwMTk0NjU5M30.ltCti-V-VvvpxSWuFF9l5Ozhb-d2tpiQW8Ri1oxbsbE',
   );
 }
+
