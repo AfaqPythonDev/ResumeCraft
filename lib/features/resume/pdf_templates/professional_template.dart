@@ -113,6 +113,26 @@ Future<void> buildProfessionalTemplate(
             pw.SizedBox(height: 10),
           ],
 
+          if (show('projects') && projectsList.isNotEmpty) ...[
+            _buildSerifSectionHeader('PROJECTS', fontSerifBold, accentColor),
+            ...projectsList.map((p) {
+              final name = p['name'] as String? ?? '';
+              final desc = p['description'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(name, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
+                    if (desc.isNotEmpty)
+                      pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 10),
+          ],
+
           if (show('education') && educationList.isNotEmpty) ...[
             _buildSerifSectionHeader('EDUCATION & CREDENTIALS', fontSerifBold, accentColor),
             ...educationList.map((edu) {
@@ -184,26 +204,6 @@ Future<void> buildProfessionalTemplate(
                       pw.SizedBox(height: 2),
                       pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
                     ],
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('projects') && projectsList.isNotEmpty) ...[
-            _buildSerifSectionHeader('PROJECTS', fontSerifBold, accentColor),
-            ...projectsList.map((p) {
-              final name = p['name'] as String? ?? '';
-              final desc = p['description'] as String? ?? '';
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(name, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
-                    if (desc.isNotEmpty)
-                      pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
                   ],
                 ),
               );

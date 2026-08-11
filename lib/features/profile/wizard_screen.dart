@@ -9,6 +9,7 @@ import '../../data/repositories/profile_repository.dart';
 import 'steps/step1_personal.dart';
 import 'steps/step2_summary.dart';
 import 'steps/step3_experience.dart';
+import 'steps/step4_projects.dart';
 import 'steps/step4_education.dart';
 import 'steps/step5_skills.dart';
 import 'steps/step6_certifications.dart';
@@ -32,17 +33,18 @@ class _WizardScreenState extends State<WizardScreen> {
     {'title': 'Personal Information 👤', 'helper': 'Tell us your basic details & contact info'},
     {'title': 'Professional Summary 📝', 'helper': 'Highlight your core background in 2–3 sentences'},
     {'title': 'Work Experience 💼', 'helper': 'Add your past jobs & key accomplishments'},
+    {'title': 'Projects & Portfolio 🚀', 'helper': 'Highlight key projects, apps or repositories'},
     {'title': 'Education 🎓', 'helper': 'Tell us about your degrees & school history'},
     {'title': 'Skills & Expertise ⚡', 'helper': 'Add relevant technical & soft skills'},
     {'title': 'Certifications 📜', 'helper': 'Add professional certificates or credentials'},
     {'title': 'Achievements & Awards 🏆', 'helper': 'Highlight your honors or competitions won'},
-    {'title': 'Extras & Interests 🎯', 'helper': 'Languages, projects & personal hobbies'},
+    {'title': 'Extras & Interests 🎯', 'helper': 'Languages & personal hobbies'},
   ];
 
   @override
   void initState() {
     super.initState();
-    _currentStep = widget.initialStep.clamp(1, 8);
+    _currentStep = widget.initialStep.clamp(1, 9);
     _pageController = PageController(initialPage: _currentStep - 1);
   }
 
@@ -51,7 +53,7 @@ class _WizardScreenState extends State<WizardScreen> {
       if (!(_step1FormKey.currentState?.validate() ?? false)) return;
     }
 
-    if (_currentStep < 8) {
+    if (_currentStep < 9) {
       _pageController.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeInOut);
     } else {
       _showFinishDialog();
@@ -116,7 +118,7 @@ class _WizardScreenState extends State<WizardScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
               child: StepProgressBar(
                 currentStep: _currentStep,
-                totalSteps: 8,
+                totalSteps: 9,
                 title: meta['title']!,
                 helperText: meta['helper']!,
               ),
@@ -131,6 +133,7 @@ class _WizardScreenState extends State<WizardScreen> {
                   SingleChildScrollView(padding: const EdgeInsets.symmetric(horizontal: 20), child: Step1Personal(formKey: _step1FormKey)),
                   const SingleChildScrollView(padding: EdgeInsets.symmetric(horizontal: 20), child: Step2Summary()),
                   const SingleChildScrollView(padding: EdgeInsets.symmetric(horizontal: 20), child: Step3Experience()),
+                  const SingleChildScrollView(padding: EdgeInsets.symmetric(horizontal: 20), child: Step4Projects()),
                   const SingleChildScrollView(padding: EdgeInsets.symmetric(horizontal: 20), child: Step4Education()),
                   const SingleChildScrollView(padding: EdgeInsets.symmetric(horizontal: 20), child: Step5Skills()),
                   const SingleChildScrollView(padding: EdgeInsets.symmetric(horizontal: 20), child: Step6Certifications()),
@@ -162,7 +165,7 @@ class _WizardScreenState extends State<WizardScreen> {
                   Expanded(
                     flex: 2,
                     child: PrimaryButton(
-                      label: _currentStep == 8 ? 'Finish & Save 🎉' : 'Next Step',
+                      label: _currentStep == 9 ? 'Finish & Save 🎉' : 'Next Step',
                       onPressed: _nextStep,
                     ),
                   ),

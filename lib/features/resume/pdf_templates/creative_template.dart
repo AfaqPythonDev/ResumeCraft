@@ -108,6 +108,27 @@ Future<void> buildCreativeTemplate(
             pw.SizedBox(height: 12),
           ],
 
+          if (show('projects') && projectsList.isNotEmpty) ...[
+            pw.Text('FEATURED PROJECTS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
+            pw.SizedBox(height: 6),
+            ...projectsList.map((p) {
+              final name = p['name'] as String? ?? '';
+              final desc = p['description'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(name, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+                    if (desc.isNotEmpty)
+                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9)),
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 12),
+          ],
+
           if (show('education') && educationList.isNotEmpty) ...[
             pw.Text('EDUCATION', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
             pw.SizedBox(height: 6),
@@ -189,27 +210,6 @@ Future<void> buildCreativeTemplate(
               return pw.Container(
                 margin: const pw.EdgeInsets.only(bottom: 4),
                 child: pw.Text('$name — $org', style: pw.TextStyle(font: fontBold, fontSize: 9)),
-              );
-            }),
-            pw.SizedBox(height: 12),
-          ],
-
-          if (show('projects') && projectsList.isNotEmpty) ...[
-            pw.Text('FEATURED PROJECTS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
-            pw.SizedBox(height: 6),
-            ...projectsList.map((p) {
-              final name = p['name'] as String? ?? '';
-              final desc = p['description'] as String? ?? '';
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(name, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
-                    if (desc.isNotEmpty)
-                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9)),
-                  ],
-                ),
               );
             }),
             pw.SizedBox(height: 12),

@@ -109,6 +109,27 @@ Future<void> buildExecutiveTemplate(
             pw.SizedBox(height: 12),
           ],
 
+          if (show('projects') && projectsList.isNotEmpty) ...[
+            pw.Text('KEY PROJECTS', style: pw.TextStyle(font: fontSerifBold, fontSize: 12, color: accentColor, letterSpacing: 1)),
+            pw.SizedBox(height: 8),
+            ...projectsList.map((p) {
+              final name = p['name'] as String? ?? '';
+              final desc = p['description'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(name, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
+                    if (desc.isNotEmpty)
+                      pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 12),
+          ],
+
           if (show('education') && educationList.isNotEmpty) ...[
             pw.Text('EDUCATION & CREDENTIALS', style: pw.TextStyle(font: fontSerifBold, fontSize: 12, color: accentColor, letterSpacing: 1)),
             pw.SizedBox(height: 8),
@@ -176,27 +197,6 @@ Future<void> buildExecutiveTemplate(
               return pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 4),
                 child: pw.Text('$name — $org', style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
-              );
-            }),
-            pw.SizedBox(height: 12),
-          ],
-
-          if (show('projects') && projectsList.isNotEmpty) ...[
-            pw.Text('KEY PROJECTS', style: pw.TextStyle(font: fontSerifBold, fontSize: 12, color: accentColor, letterSpacing: 1)),
-            pw.SizedBox(height: 8),
-            ...projectsList.map((p) {
-              final name = p['name'] as String? ?? '';
-              final desc = p['description'] as String? ?? '';
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(name, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
-                    if (desc.isNotEmpty)
-                      pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
-                  ],
-                ),
               );
             }),
             pw.SizedBox(height: 12),

@@ -121,6 +121,42 @@ Future<void> buildAtsTemplate(
             pw.SizedBox(height: 8),
           ],
 
+          // Projects Section (Right after Experience)
+          if (show('projects') && projectsList.isNotEmpty) ...[
+            _buildSectionHeader('PROJECTS', fontBold, accentColor),
+            ...projectsList.map((p) {
+              final name = p['name'] as String? ?? '';
+              final dates = p['dates'] as String? ?? '';
+              final desc = p['description'] as String? ?? '';
+              final link = p['link'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Expanded(
+                          child: pw.Text(name, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+                        ),
+                        if (dates.isNotEmpty)
+                          pw.Text(dates, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey700)),
+                      ],
+                    ),
+                    if (link.isNotEmpty)
+                      pw.Text(link, style: pw.TextStyle(font: fontRegular, fontSize: 8.5, color: accentColor)),
+                    if (desc.isNotEmpty) ...[
+                      pw.SizedBox(height: 2),
+                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey800)),
+                    ],
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 8),
+          ],
+
           // Education Section
           if (show('education') && educationList.isNotEmpty) ...[
             _buildSectionHeader('EDUCATION', fontBold, accentColor),
@@ -212,42 +248,6 @@ Future<void> buildAtsTemplate(
                           pw.Text(date, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey700)),
                       ],
                     ),
-                    if (desc.isNotEmpty) ...[
-                      pw.SizedBox(height: 2),
-                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey800)),
-                    ],
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 8),
-          ],
-
-          // Projects Section
-          if (show('projects') && projectsList.isNotEmpty) ...[
-            _buildSectionHeader('PROJECTS', fontBold, accentColor),
-            ...projectsList.map((p) {
-              final name = p['name'] as String? ?? '';
-              final dates = p['dates'] as String? ?? '';
-              final desc = p['description'] as String? ?? '';
-              final link = p['link'] as String? ?? '';
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Expanded(
-                          child: pw.Text(name, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
-                        ),
-                        if (dates.isNotEmpty)
-                          pw.Text(dates, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey700)),
-                      ],
-                    ),
-                    if (link.isNotEmpty)
-                      pw.Text(link, style: pw.TextStyle(font: fontRegular, fontSize: 8.5, color: accentColor)),
                     if (desc.isNotEmpty) ...[
                       pw.SizedBox(height: 2),
                       pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey800)),
