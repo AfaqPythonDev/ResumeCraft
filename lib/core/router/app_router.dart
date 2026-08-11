@@ -17,14 +17,10 @@ import '../theme/colors.dart';
 
 class MainShellScreen extends StatefulWidget {
   final Widget child;
-  final Function(ThemeMode) onThemeModeChanged;
-  final ThemeMode currentThemeMode;
 
   const MainShellScreen({
     super.key,
     required this.child,
-    required this.onThemeModeChanged,
-    required this.currentThemeMode,
   });
 
   @override
@@ -69,77 +65,62 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 }
 
-GoRouter createRouter({
-  required Function(ThemeMode) onThemeModeChanged,
-  required ThemeMode currentThemeMode,
-}) {
-  return GoRouter(
-    initialLocation: '/splash',
-    routes: [
-      GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
-      GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
-      GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
+final GoRouter appRouter = GoRouter(
+  initialLocation: '/splash',
+  routes: [
+    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+    GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+    GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
+    GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
 
-      ShellRoute(
-        builder: (context, state, child) => MainShellScreen(
-          onThemeModeChanged: onThemeModeChanged,
-          currentThemeMode: currentThemeMode,
-          child: child,
-        ),
-        routes: [
-          GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-          GoRoute(path: '/my-info', builder: (context, state) => const MyInfoScreen()),
-          GoRoute(
-            path: '/settings',
-            builder: (context, state) => SettingsScreen(
-              onThemeModeChanged: onThemeModeChanged,
-              currentThemeMode: currentThemeMode,
-            ),
-          ),
-        ],
-      ),
+    ShellRoute(
+      builder: (context, state, child) => MainShellScreen(child: child),
+      routes: [
+        GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+        GoRoute(path: '/my-info', builder: (context, state) => const MyInfoScreen()),
+        GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+      ],
+    ),
 
-      GoRoute(
-        path: '/wizard',
-        builder: (context, state) {
-          final stepStr = state.uri.queryParameters['step'];
-          final step = stepStr != null ? int.tryParse(stepStr) ?? 1 : 1;
-          return WizardScreen(initialStep: step);
-        },
-      ),
+    GoRoute(
+      path: '/wizard',
+      builder: (context, state) {
+        final stepStr = state.uri.queryParameters['step'];
+        final step = stepStr != null ? int.tryParse(stepStr) ?? 1 : 1;
+        return WizardScreen(initialStep: step);
+      },
+    ),
 
-      GoRoute(path: '/create-resume', builder: (context, state) => const FormatPickerScreen()),
+    GoRoute(path: '/create-resume', builder: (context, state) => const FormatPickerScreen()),
 
-      GoRoute(
-        path: '/select-template',
-        builder: (context, state) {
-          final format = state.uri.queryParameters['format'] ?? 'Reverse-Chronological';
-          return TemplatePickerScreen(format: format);
-        },
-      ),
+    GoRoute(
+      path: '/select-template',
+      builder: (context, state) {
+        final format = state.uri.queryParameters['format'] ?? 'Reverse-Chronological';
+        return TemplatePickerScreen(format: format);
+      },
+    ),
 
-      GoRoute(
-        path: '/preview-edit',
-        builder: (context, state) {
-          final format = state.uri.queryParameters['format'] ?? 'Reverse-Chronological';
-          final template = state.uri.queryParameters['template'] ?? 'ATS-Friendly';
-          final color = state.uri.queryParameters['color'] ?? '#0F2A43';
-          return PreviewEditScreen(format: format, template: template, accentColorHex: color);
-        },
-      ),
+    GoRoute(
+      path: '/preview-edit',
+      builder: (context, state) {
+        final format = state.uri.queryParameters['format'] ?? 'Reverse-Chronological';
+        final template = state.uri.queryParameters['template'] ?? 'ATS-Friendly';
+        final color = state.uri.queryParameters['color'] ?? '#0F2A43';
+        return PreviewEditScreen(format: format, template: template, accentColorHex: color);
+      },
+    ),
 
-      GoRoute(
-        path: '/export-pdf',
-        builder: (context, state) {
-          final format = state.uri.queryParameters['format'] ?? 'Reverse-Chronological';
-          final template = state.uri.queryParameters['template'] ?? 'ATS-Friendly';
-          final color = state.uri.queryParameters['color'] ?? '#0F2A43';
-          final snapshot = state.extra as Map<String, dynamic>?;
-          return PdfExportScreen(format: format, template: template, accentColorHex: color, snapshot: snapshot);
-        },
-      ),
-    ],
-  );
-}
+    GoRoute(
+      path: '/export-pdf',
+      builder: (context, state) {
+        final format = state.uri.queryParameters['format'] ?? 'Reverse-Chronological';
+        final template = state.uri.queryParameters['template'] ?? 'ATS-Friendly';
+        final color = state.uri.queryParameters['color'] ?? '#0F2A43';
+        final snapshot = state.extra as Map<String, dynamic>?;
+        return PdfExportScreen(format: format, template: template, accentColorHex: color, snapshot: snapshot);
+      },
+    ),
+  ],
+);

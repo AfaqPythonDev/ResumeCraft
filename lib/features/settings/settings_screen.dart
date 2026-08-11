@@ -3,20 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/typography.dart';
+import '../../core/theme/theme_provider.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../data/repositories/auth_repository.dart';
 
 class SettingsScreen extends StatefulWidget {
-  final Function(ThemeMode) onThemeModeChanged;
-  final ThemeMode currentThemeMode;
-
-  const SettingsScreen({
-    super.key,
-    required this.onThemeModeChanged,
-    required this.currentThemeMode,
-  });
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -105,6 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeProvider = context.watch<ThemeProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -145,23 +140,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   RadioListTile<ThemeMode>(
                     title: Text('System Default', style: AppTypography.titleMedium(isDark: isDark)),
                     value: ThemeMode.system,
-                    groupValue: widget.currentThemeMode,
+                    groupValue: themeProvider.themeMode,
                     activeColor: AppColors.secondaryGold,
-                    onChanged: (mode) => widget.onThemeModeChanged(mode!),
+                    onChanged: (mode) => context.read<ThemeProvider>().setThemeMode(mode!),
                   ),
                   RadioListTile<ThemeMode>(
                     title: Text('Light Mode ☀️', style: AppTypography.titleMedium(isDark: isDark)),
                     value: ThemeMode.light,
-                    groupValue: widget.currentThemeMode,
+                    groupValue: themeProvider.themeMode,
                     activeColor: AppColors.secondaryGold,
-                    onChanged: (mode) => widget.onThemeModeChanged(mode!),
+                    onChanged: (mode) => context.read<ThemeProvider>().setThemeMode(mode!),
                   ),
                   RadioListTile<ThemeMode>(
                     title: Text('Dark Mode 🌙', style: AppTypography.titleMedium(isDark: isDark)),
                     value: ThemeMode.dark,
-                    groupValue: widget.currentThemeMode,
+                    groupValue: themeProvider.themeMode,
                     activeColor: AppColors.secondaryGold,
-                    onChanged: (mode) => widget.onThemeModeChanged(mode!),
+                    onChanged: (mode) => context.read<ThemeProvider>().setThemeMode(mode!),
                   ),
                 ],
               ),

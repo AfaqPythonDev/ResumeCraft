@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/user_profile.dart';
 import '../models/experience.dart';
@@ -186,6 +187,26 @@ class HiveBoxes {
     } catch (_) {
       return [];
     }
+  }
+
+  static ThemeMode getThemeMode() {
+    final modeStr = settingsBox.get('theme_mode', defaultValue: 'system') as String;
+    switch (modeStr) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      case 'system':
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  static Future<void> saveThemeMode(ThemeMode mode) async {
+    String modeStr = 'system';
+    if (mode == ThemeMode.light) modeStr = 'light';
+    if (mode == ThemeMode.dark) modeStr = 'dark';
+    await settingsBox.put('theme_mode', modeStr);
   }
 
   static Future<void> clearAll() async {
