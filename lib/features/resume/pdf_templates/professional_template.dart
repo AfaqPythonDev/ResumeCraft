@@ -5,6 +5,7 @@ import '../../../core/utils/date_formatter.dart';
 Future<void> buildProfessionalTemplate(
   pw.Document doc,
   Map<String, dynamic> snapshot,
+  String format,
   PdfColor accentColor,
   pw.Font fontSerif,
   pw.Font fontSerifBold,
@@ -23,12 +24,249 @@ Future<void> buildProfessionalTemplate(
 
   bool show(String sectionKey) => visibleSections?[sectionKey] ?? true;
 
+  List<String> sectionOrder;
+  switch (format) {
+    case 'Functional':
+      sectionOrder = ['summary', 'skills', 'projects', 'education', 'certifications', 'achievements', 'experience', 'extras'];
+      break;
+    case 'Combination':
+      sectionOrder = ['summary', 'skills', 'experience', 'projects', 'education', 'certifications', 'achievements', 'extras'];
+      break;
+    case 'Targeted':
+      sectionOrder = ['summary', 'experience', 'projects', 'skills', 'education', 'certifications', 'achievements', 'extras'];
+      break;
+    case 'Reverse-Chronological':
+    default:
+      sectionOrder = ['summary', 'experience', 'projects', 'education', 'skills', 'certifications', 'achievements', 'extras'];
+      break;
+  }
+
+  pw.Widget? buildSummary() {
+    if (!show('summary') || (profile['summary'] as String? ?? '').isEmpty) return null;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader('EXECUTIVE SUMMARY', fontSerifBold, accentColor),
+        pw.Text(profile['summary'] as String, style: pw.TextStyle(font: fontSerif, fontSize: 10, lineSpacing: 2)),
+        pw.SizedBox(height: 12),
+      ],
+    );
+  }
+
+  pw.Widget? buildExperience() {
+    if (!show('experience') || experiences.isEmpty) return null;
+    final title = format == 'Functional' ? 'CAREER HISTORY' : 'PROFESSIONAL EXPERIENCE';
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader(title, fontSerifBold, accentColor),
+        ...experiences.map((exp) {
+          final jobTitle = exp['job_title'] as String? ?? '';
+          final company = exp['company'] as String? ?? '';
+          final startDate = exp['start_date'] as String? ?? '';
+          final endDate = exp['end_date'] as String? ?? '';
+          final isCurrent = exp['is_current'] as bool? ?? false;
+          final bullets = (exp['bullets'] as List<dynamic>?)?.map((b) => b.toString()).toList() ?? [];
+
+          final dateStr = DateFormatter.formatDateRange(
+            startDateIso: startDate,
+            endDateIso: endDate,
+            isCurrent: isCurrent,
+          );
+
+          return pw.Container(
+            margin: const pw.EdgeInsets.only(bottom: 10),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(jobTitle, style: pw.TextStyle(font: fontSerifBold, fontSize: 11)),
+                    pw.Text(dateStr, style: pw.TextStyle(font: fontSans, fontSize: 9, color: PdfColors.grey700)),
+                  ],
+                ),
+                pw.Text(company, style: pw.TextStyle(font: fontSerif, fontSize: 10, color: accentColor)),
+                pw.SizedBox(height: 4),
+                ...bullets.map((b) => pw.Padding(
+                      padding: const pw.EdgeInsets.only(left: 8, bottom: 2),
+                      child: pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text('– ', style: pw.TextStyle(font: fontSans, fontSize: 9)),
+                          pw.Expanded(child: pw.Text(b, style: pw.TextStyle(font: fontSans, fontSize: 9.5))),
+                        ],
+                      ),
+                    )),
+              ],
+            ),
+          );
+        }),
+        pw.SizedBox(height: 10),
+      ],
+    );
+  }
+
+  pw.Widget? buildProjects() {
+    if (!show('projects') || projectsList.isEmpty) return null;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader('PROJECTS', fontSerifBold, accentColor),
+        ...projectsList.map((p) {
+          final name = p['name'] as String? ?? '';
+          final desc = p['description'] as String? ?? '';
+          return pw.Container(
+            margin: const pw.EdgeInsets.only(bottom: 6),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(name, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
+                if (desc.isNotEmpty)
+                  pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
+              ],
+            ),
+          );
+        }),
+        pw.SizedBox(height: 10),
+      ],
+    );
+  }
+
+  pw.Widget? buildEducation() {
+    if (!show('education') || educationList.isEmpty) return null;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader('EDUCATION & CREDENTIALS', fontSerifBold, accentColor),
+        ...educationList.map((edu) {
+          return pw.Container(
+            margin: const pw.EdgeInsets.only(bottom: 6),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text('${edu['degree']}, ${edu['institution']}', style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
+                pw.Text(DateFormatter.formatDateRange(startDateIso: edu['start_date'] as String?, endDateIso: edu['end_date'] as String?, isCurrent: edu['is_current'] as bool? ?? false), style: pw.TextStyle(font: fontSans, fontSize: 9)),
+              ],
+            ),
+          );
+        }),
+        pw.SizedBox(height: 10),
+      ],
+    );
+  }
+
+  pw.Widget? buildSkills() {
+    if (!show('skills') || skillsList.isEmpty) return null;
+    final title = (format == 'Functional' || format == 'Combination') ? 'CORE COMPETENCIES' : 'SKILLS & COMPETENCIES';
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader(title, fontSerifBold, accentColor),
+        pw.Text(
+          skillsList.map((s) => s['name'] as String? ?? '').where((n) => n.isNotEmpty).join(' • '),
+          style: pw.TextStyle(font: fontSerif, fontSize: 9.5),
+        ),
+        pw.SizedBox(height: 10),
+      ],
+    );
+  }
+
+  pw.Widget? buildCertifications() {
+    if (!show('certifications') || certificationsList.isEmpty) return null;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader('CERTIFICATIONS', fontSerifBold, accentColor),
+        ...certificationsList.map((c) {
+          final name = c['name'] as String? ?? '';
+          final org = c['issuing_organization'] as String? ?? '';
+          final date = DateFormatter.formatMonthYear(c['issue_date'] as String?);
+          return pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 4),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text('$name — $org', style: pw.TextStyle(font: fontSerifBold, fontSize: 9.5)),
+                pw.Text(date, style: pw.TextStyle(font: fontSans, fontSize: 9)),
+              ],
+            ),
+          );
+        }),
+        pw.SizedBox(height: 10),
+      ],
+    );
+  }
+
+  pw.Widget? buildAchievements() {
+    if (!show('achievements') || achievementsList.isEmpty) return null;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader('HONORS & ACHIEVEMENTS', fontSerifBold, accentColor),
+        ...achievementsList.map((item) {
+          final title = item['title'] as String? ?? '';
+          final date = DateFormatter.formatMonthYear(item['date'] as String?);
+          final desc = item['description'] as String? ?? '';
+          return pw.Container(
+            margin: const pw.EdgeInsets.only(bottom: 6),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Expanded(
+                      child: pw.Text(title, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
+                    ),
+                    if (date.isNotEmpty)
+                      pw.Text(date, style: pw.TextStyle(font: fontSans, fontSize: 9, color: PdfColors.grey700)),
+                  ],
+                ),
+                if (desc.isNotEmpty) ...[
+                  pw.SizedBox(height: 2),
+                  pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
+                ],
+              ],
+            ),
+          );
+        }),
+        pw.SizedBox(height: 10),
+      ],
+    );
+  }
+
+  pw.Widget? buildExtras() {
+    if (!show('extras') || (languagesList.isEmpty && hobbiesList.isEmpty)) return null;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _buildSerifSectionHeader('LANGUAGES & INTERESTS', fontSerifBold, accentColor),
+        if (languagesList.isNotEmpty)
+          pw.Text('Languages: ${languagesList.map((l) => l['name'] as String? ?? '').where((n) => n.isNotEmpty).join(', ')}', style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
+        if (hobbiesList.isNotEmpty)
+          pw.Text('Interests: ${hobbiesList.map((h) => h.toString()).where((h) => h.isNotEmpty).join(', ')}', style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
+      ],
+    );
+  }
+
+  final Map<String, pw.Widget? Function()> builders = {
+    'summary': buildSummary,
+    'experience': buildExperience,
+    'projects': buildProjects,
+    'education': buildEducation,
+    'skills': buildSkills,
+    'certifications': buildCertifications,
+    'achievements': buildAchievements,
+    'extras': buildExtras,
+  };
+
   doc.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(36),
       build: (pw.Context context) {
-        return [
+        final contentWidgets = <pw.Widget>[
           // Professional Serif Header
           pw.Center(
             child: pw.Column(
@@ -58,167 +296,18 @@ Future<void> buildProfessionalTemplate(
               ],
             ),
           ),
-          pw.SizedBox(height: 18),
-
-          if (show('summary') && (profile['summary'] as String? ?? '').isNotEmpty) ...[
-            _buildSerifSectionHeader('EXECUTIVE SUMMARY', fontSerifBold, accentColor),
-            pw.Text(profile['summary'] as String, style: pw.TextStyle(font: fontSerif, fontSize: 10, lineSpacing: 2.5)),
-            pw.SizedBox(height: 14),
-          ],
-
-          if (show('experience') && experiences.isNotEmpty) ...[
-            _buildSerifSectionHeader('PROFESSIONAL EXPERIENCE', fontSerifBold, accentColor),
-            ...experiences.map((exp) {
-              final jobTitle = exp['job_title'] as String? ?? '';
-              final company = exp['company'] as String? ?? '';
-              final startDate = exp['start_date'] as String? ?? '';
-              final endDate = exp['end_date'] as String? ?? '';
-              final isCurrent = exp['is_current'] as bool? ?? false;
-              final bullets = (exp['bullets'] as List<dynamic>?)?.map((b) => b.toString()).toList() ?? [];
-
-              final dateStr = DateFormatter.formatDateRange(
-                startDateIso: startDate,
-                endDateIso: endDate,
-                isCurrent: isCurrent,
-              );
-
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 10),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Text(jobTitle, style: pw.TextStyle(font: fontSerifBold, fontSize: 11)),
-                        pw.Text(dateStr, style: pw.TextStyle(font: fontSans, fontSize: 9, color: PdfColors.grey700)),
-                      ],
-                    ),
-                    pw.Text(company, style: pw.TextStyle(font: fontSerif, fontSize: 10, color: accentColor)),
-                    pw.SizedBox(height: 4),
-                    ...bullets.map((b) => pw.Padding(
-                          padding: const pw.EdgeInsets.only(left: 8, bottom: 2),
-                          child: pw.Row(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: [
-                              pw.Text('– ', style: pw.TextStyle(font: fontSans, fontSize: 9)),
-                              pw.Expanded(child: pw.Text(b, style: pw.TextStyle(font: fontSans, fontSize: 9.5))),
-                            ],
-                          ),
-                        )),
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('projects') && projectsList.isNotEmpty) ...[
-            _buildSerifSectionHeader('PROJECTS', fontSerifBold, accentColor),
-            ...projectsList.map((p) {
-              final name = p['name'] as String? ?? '';
-              final desc = p['description'] as String? ?? '';
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(name, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
-                    if (desc.isNotEmpty)
-                      pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('education') && educationList.isNotEmpty) ...[
-            _buildSerifSectionHeader('EDUCATION & CREDENTIALS', fontSerifBold, accentColor),
-            ...educationList.map((edu) {
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('${edu['degree']}, ${edu['institution']}', style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
-                    pw.Text(DateFormatter.formatDateRange(startDateIso: edu['start_date'] as String?, endDateIso: edu['end_date'] as String?, isCurrent: edu['is_current'] as bool? ?? false), style: pw.TextStyle(font: fontSans, fontSize: 9)),
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('skills') && skillsList.isNotEmpty) ...[
-            _buildSerifSectionHeader('SKILLS & COMPETENCIES', fontSerifBold, accentColor),
-            pw.Text(
-              skillsList.map((s) => s['name'] as String? ?? '').where((n) => n.isNotEmpty).join(' • '),
-              style: pw.TextStyle(font: fontSerif, fontSize: 9.5),
-            ),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('certifications') && certificationsList.isNotEmpty) ...[
-            _buildSerifSectionHeader('CERTIFICATIONS', fontSerifBold, accentColor),
-            ...certificationsList.map((c) {
-              final name = c['name'] as String? ?? '';
-              final org = c['issuing_organization'] as String? ?? '';
-              final date = DateFormatter.formatMonthYear(c['issue_date'] as String?);
-              return pw.Padding(
-                padding: const pw.EdgeInsets.only(bottom: 4),
-                child: pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('$name — $org', style: pw.TextStyle(font: fontSerifBold, fontSize: 9.5)),
-                    pw.Text(date, style: pw.TextStyle(font: fontSans, fontSize: 9)),
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('achievements') && achievementsList.isNotEmpty) ...[
-            _buildSerifSectionHeader('HONORS & ACHIEVEMENTS', fontSerifBold, accentColor),
-            ...achievementsList.map((item) {
-              final title = item['title'] as String? ?? '';
-              final date = DateFormatter.formatMonthYear(item['date'] as String?);
-              final desc = item['description'] as String? ?? '';
-              return pw.Container(
-                margin: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Expanded(
-                          child: pw.Text(title, style: pw.TextStyle(font: fontSerifBold, fontSize: 10)),
-                        ),
-                        if (date.isNotEmpty)
-                          pw.Text(date, style: pw.TextStyle(font: fontSans, fontSize: 9, color: PdfColors.grey700)),
-                      ],
-                    ),
-                    if (desc.isNotEmpty) ...[
-                      pw.SizedBox(height: 2),
-                      pw.Text(desc, style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
-                    ],
-                  ],
-                ),
-              );
-            }),
-            pw.SizedBox(height: 10),
-          ],
-
-          if (show('extras') && (languagesList.isNotEmpty || hobbiesList.isNotEmpty)) ...[
-            _buildSerifSectionHeader('LANGUAGES & INTERESTS', fontSerifBold, accentColor),
-            if (languagesList.isNotEmpty)
-              pw.Text('Languages: ${languagesList.map((l) => l['name'] as String? ?? '').where((n) => n.isNotEmpty).join(', ')}', style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
-            if (hobbiesList.isNotEmpty)
-              pw.Text('Interests: ${hobbiesList.map((h) => h.toString()).where((h) => h.isNotEmpty).join(', ')}', style: pw.TextStyle(font: fontSerif, fontSize: 9.5)),
-          ],
+          pw.SizedBox(height: 16),
         ];
+
+        for (final key in sectionOrder) {
+          final b = builders[key];
+          if (b != null) {
+            final w = b();
+            if (w != null) contentWidgets.add(w);
+          }
+        }
+
+        return contentWidgets;
       },
     ),
   );

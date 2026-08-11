@@ -33,22 +33,22 @@ class PdfBuilder {
 
     switch (template) {
       case 'Modern':
-        await buildModernTemplate(doc, snapshot, accentColor, fontInter, fontInterBold, visibleSections);
+        await buildModernTemplate(doc, snapshot, format, accentColor, fontInter, fontInterBold, visibleSections);
         break;
       case 'Professional':
       case 'Corporate':
-        await buildProfessionalTemplate(doc, snapshot, accentColor, fontLora, fontLoraBold, fontInter, visibleSections);
+        await buildProfessionalTemplate(doc, snapshot, format, accentColor, fontLora, fontLoraBold, fontInter, visibleSections);
         break;
       case 'Creative':
       case 'Infographic':
-        await buildCreativeTemplate(doc, snapshot, accentColor, fontInter, fontInterBold, visibleSections);
+        await buildCreativeTemplate(doc, snapshot, format, accentColor, fontInter, fontInterBold, visibleSections);
         break;
       case 'Executive':
-        await buildExecutiveTemplate(doc, snapshot, accentColor, fontLora, fontLoraBold, fontInter, visibleSections);
+        await buildExecutiveTemplate(doc, snapshot, format, accentColor, fontLora, fontLoraBold, fontInter, visibleSections);
         break;
       case 'ATS-Friendly':
       default:
-        await buildAtsTemplate(doc, snapshot, accentColor, fontInter, fontInterBold, visibleSections);
+        await buildAtsTemplate(doc, snapshot, format, accentColor, fontInter, fontInterBold, visibleSections);
         break;
     }
 
