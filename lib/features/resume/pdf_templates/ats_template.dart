@@ -18,6 +18,7 @@ Future<void> buildAtsTemplate(
   final achievementsList = (snapshot['achievements'] as List<dynamic>?) ?? [];
   final projectsList = (snapshot['projects'] as List<dynamic>?) ?? [];
   final languagesList = (snapshot['languages'] as List<dynamic>?) ?? [];
+  final hobbiesList = (snapshot['hobbies'] as List<dynamic>?) ?? [];
 
   bool show(String sectionKey) => visibleSections?[sectionKey] ?? true;
 
@@ -168,7 +169,7 @@ Future<void> buildAtsTemplate(
             pw.SizedBox(height: 10),
           ],
 
-          // Certifications & Achievements
+          // Certifications
           if (show('certifications') && certificationsList.isNotEmpty) ...[
             _buildSectionHeader('CERTIFICATIONS', fontBold, accentColor),
             ...certificationsList.map((c) {
@@ -186,6 +187,94 @@ Future<void> buildAtsTemplate(
                 ),
               );
             }),
+            pw.SizedBox(height: 8),
+          ],
+
+          // Achievements & Awards
+          if (show('achievements') && achievementsList.isNotEmpty) ...[
+            _buildSectionHeader('ACHIEVEMENTS & AWARDS', fontBold, accentColor),
+            ...achievementsList.map((item) {
+              final title = item['title'] as String? ?? '';
+              final date = DateFormatter.formatMonthYear(item['date'] as String?);
+              final desc = item['description'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Expanded(
+                          child: pw.Text(title, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+                        ),
+                        if (date.isNotEmpty)
+                          pw.Text(date, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey700)),
+                      ],
+                    ),
+                    if (desc.isNotEmpty) ...[
+                      pw.SizedBox(height: 2),
+                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey800)),
+                    ],
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 8),
+          ],
+
+          // Projects Section
+          if (show('projects') && projectsList.isNotEmpty) ...[
+            _buildSectionHeader('PROJECTS', fontBold, accentColor),
+            ...projectsList.map((p) {
+              final name = p['name'] as String? ?? '';
+              final dates = p['dates'] as String? ?? '';
+              final desc = p['description'] as String? ?? '';
+              final link = p['link'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Expanded(
+                          child: pw.Text(name, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+                        ),
+                        if (dates.isNotEmpty)
+                          pw.Text(dates, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey700)),
+                      ],
+                    ),
+                    if (link.isNotEmpty)
+                      pw.Text(link, style: pw.TextStyle(font: fontRegular, fontSize: 8.5, color: accentColor)),
+                    if (desc.isNotEmpty) ...[
+                      pw.SizedBox(height: 2),
+                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9, color: PdfColors.grey800)),
+                    ],
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 8),
+          ],
+
+          // Extras Section (Languages & Hobbies)
+          if (show('extras') && (languagesList.isNotEmpty || hobbiesList.isNotEmpty)) ...[
+            _buildSectionHeader('LANGUAGES & INTERESTS', fontBold, accentColor),
+            if (languagesList.isNotEmpty)
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 3),
+                child: pw.Text(
+                  'Languages: ${languagesList.map((l) => "${l['name'] as String? ?? ''}${l['proficiency'] != null && (l['proficiency'] as String).isNotEmpty ? " (${l['proficiency']})" : ""}").where((s) => s.isNotEmpty).join(', ')}',
+                  style: pw.TextStyle(font: fontRegular, fontSize: 9.5),
+                ),
+              ),
+            if (hobbiesList.isNotEmpty)
+              pw.Text(
+                'Interests: ${hobbiesList.map((h) => h.toString()).where((h) => h.isNotEmpty).join(', ')}',
+                style: pw.TextStyle(font: fontRegular, fontSize: 9.5),
+              ),
             pw.SizedBox(height: 8),
           ],
         ];

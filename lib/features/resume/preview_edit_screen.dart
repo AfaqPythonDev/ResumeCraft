@@ -41,6 +41,7 @@ class _PreviewEditScreenState extends State<PreviewEditScreen> {
       'skills': true,
       'certifications': true,
       'achievements': true,
+      'projects': true,
       'extras': true,
     };
   }

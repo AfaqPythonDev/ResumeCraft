@@ -14,6 +14,11 @@ Future<void> buildCreativeTemplate(
   final experiences = (snapshot['experience'] as List<dynamic>?) ?? [];
   final educationList = (snapshot['education'] as List<dynamic>?) ?? [];
   final skillsList = (snapshot['skills'] as List<dynamic>?) ?? [];
+  final certificationsList = (snapshot['certifications'] as List<dynamic>?) ?? [];
+  final achievementsList = (snapshot['achievements'] as List<dynamic>?) ?? [];
+  final projectsList = (snapshot['projects'] as List<dynamic>?) ?? [];
+  final languagesList = (snapshot['languages'] as List<dynamic>?) ?? [];
+  final hobbiesList = (snapshot['hobbies'] as List<dynamic>?) ?? [];
 
   bool show(String sectionKey) => visibleSections?[sectionKey] ?? true;
 
@@ -103,6 +108,18 @@ Future<void> buildCreativeTemplate(
             pw.SizedBox(height: 12),
           ],
 
+          if (show('education') && educationList.isNotEmpty) ...[
+            pw.Text('EDUCATION', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
+            pw.SizedBox(height: 6),
+            ...educationList.map((edu) {
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Text('${edu['degree']} — ${edu['institution']}', style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+              );
+            }),
+            pw.SizedBox(height: 12),
+          ],
+
           if (show('skills') && skillsList.isNotEmpty) ...[
             pw.Text('KEY SKILLS & STRENGTHS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
             pw.SizedBox(height: 6),
@@ -123,6 +140,88 @@ Future<void> buildCreativeTemplate(
                 );
               }).toList(),
             ),
+            pw.SizedBox(height: 12),
+          ],
+
+          if (show('achievements') && achievementsList.isNotEmpty) ...[
+            pw.Text('HONORS & ACHIEVEMENTS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
+            pw.SizedBox(height: 6),
+            ...achievementsList.map((item) {
+              final title = item['title'] as String? ?? '';
+              final date = DateFormatter.formatMonthYear(item['date'] as String?);
+              final desc = item['description'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 8),
+                padding: const pw.EdgeInsets.only(left: 10),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border(left: pw.BorderSide(color: accentColor, width: 2)),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Expanded(
+                          child: pw.Text(title, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+                        ),
+                        if (date.isNotEmpty)
+                          pw.Text(date, style: pw.TextStyle(font: fontRegular, fontSize: 8.5, color: accentColor)),
+                      ],
+                    ),
+                    if (desc.isNotEmpty) ...[
+                      pw.SizedBox(height: 2),
+                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9)),
+                    ],
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 12),
+          ],
+
+          if (show('certifications') && certificationsList.isNotEmpty) ...[
+            pw.Text('CERTIFICATIONS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
+            pw.SizedBox(height: 6),
+            ...certificationsList.map((c) {
+              final name = c['name'] as String? ?? '';
+              final org = c['issuing_organization'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 4),
+                child: pw.Text('$name — $org', style: pw.TextStyle(font: fontBold, fontSize: 9)),
+              );
+            }),
+            pw.SizedBox(height: 12),
+          ],
+
+          if (show('projects') && projectsList.isNotEmpty) ...[
+            pw.Text('FEATURED PROJECTS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
+            pw.SizedBox(height: 6),
+            ...projectsList.map((p) {
+              final name = p['name'] as String? ?? '';
+              final desc = p['description'] as String? ?? '';
+              return pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 6),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(name, style: pw.TextStyle(font: fontBold, fontSize: 9.5)),
+                    if (desc.isNotEmpty)
+                      pw.Text(desc, style: pw.TextStyle(font: fontRegular, fontSize: 9)),
+                  ],
+                ),
+              );
+            }),
+            pw.SizedBox(height: 12),
+          ],
+
+          if (show('extras') && (languagesList.isNotEmpty || hobbiesList.isNotEmpty)) ...[
+            pw.Text('LANGUAGES & INTERESTS', style: pw.TextStyle(font: fontBold, fontSize: 11, color: accentColor)),
+            pw.SizedBox(height: 6),
+            if (languagesList.isNotEmpty)
+              pw.Text('Languages: ${languagesList.map((l) => l['name'] as String? ?? '').where((n) => n.isNotEmpty).join(', ')}', style: pw.TextStyle(font: fontRegular, fontSize: 9)),
+            if (hobbiesList.isNotEmpty)
+              pw.Text('Hobbies: ${hobbiesList.map((h) => h.toString()).where((h) => h.isNotEmpty).join(', ')}', style: pw.TextStyle(font: fontRegular, fontSize: 9)),
           ],
         ];
       },
